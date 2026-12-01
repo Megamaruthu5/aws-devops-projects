@@ -1,185 +1,146 @@
-# Day 1 — AWS EC2 Setup
+# Day 1 – AWS EC2 Setup & Nginx Web Server Configuration
 
 ## Objective
+Provision a Linux virtual server on AWS using Amazon EC2 and configure Nginx to prepare the environment for hosting a static portfolio website.
 
-Launch a Linux virtual server on AWS to host a static website.
+## 1. AWS EC2 Instance Setup
 
-## Concepts
+Created an Amazon EC2 instance to serve as the hosting environment for my portfolio website.
 
-### Amazon EC2
-EC2 provides virtual servers in AWS. I launched an instance to act as my web server.
+**Configuration Details**
 
-### AMI
-An Amazon Machine Image provides the operating system and configuration used to launch an EC2 instance.
+| Parameter | Configuration |
+|---|---|
+| AWS Region | Mumbai |
+| Region Code | `ap-south-1` |
+| Operating System | Amazon Linux 2023 |
+| Instance Name | `devops-portfolio-web-01` |
+| Security Group | `devops-portfolio-sg` |
+| Authentication | SSH Key Pair |
 
-### Instance Type
-The instance type determines the virtual server's CPU, memory, and networking capacity.
+### Key Concepts Learned
 
-### Key Pair
-The key pair is used for secure SSH authentication. The private key is stored securely on my Windows computer.
+- **Amazon EC2:** Provides scalable virtual servers in the AWS cloud.
+- **AMI:** Defines the operating system and initial configuration of an EC2 instance.
+- **Instance Type:** Determines the CPU, memory, and networking capacity.
+- **Key Pair:** Enables secure SSH authentication using a private key.
+- **Security Group:** Acts as a virtual firewall controlling inbound and outbound traffic.
+- **Public IP:** Allows external users to access the server over the internet when networking and firewall settings permit.
 
-### Security Group
-A Security Group acts as a virtual firewall.
+### Security Group Configuration
 
-I configured:
-- SSH (TCP 22) from my IP address
-- HTTP (TCP 80) from anywhere
+| Type | Protocol | Port | Source |
+|---|---|---|---|
+| SSH | TCP | 22 | My Public IP |
+| HTTP | TCP | 80 | `0.0.0.0/0` |
 
-### Public IP
-The public IP address allows the server to be reached over the internet when the networking and firewall configuration permit it.
+**Security Practices Followed**
+- Restricted SSH access to my IP address.
+- Stored the private key securely on my Windows machine.
+- Ensured the private key was not committed to GitHub.
+- Reviewed instance type, storage configuration, and AWS Free Tier or account credit eligibility.
 
-## Implementation
-
-- AWS Region: Mumbai
-- Region code: ap-south-1
-- Operating system: Amazon Linux 2023
-- Instance name: devops-portfolio-web-01
-- Security group: devops-portfolio-sg
-
-## Verification
-
-- Instance state:
-- Status checks:
-- Public IP assigned:
-
-## Security
-
-- SSH restricted to my IP address
-- Private key stored securely
-- Private key not committed to GitHub
-
-## Cost
-
-- Reviewed instance type eligibility
-- Reviewed storage configuration
-- Reviewed account Free Tier or credit status
-
-## Learning Reflection
-
-Explain in my own words how EC2 provides a virtual server and how networking and Security Groups control access to it.
-
-
-## Nginx — Web Server Installation and Configuration
+## 2. Nginx Installation and Configuration
 
 ### What is Nginx?
 
-Nginx is a web server used to serve static websites and handle HTTP requests from clients.
+Nginx is a lightweight, high-performance web server used to handle HTTP requests and serve static website content such as HTML, CSS, and JavaScript.
 
-In this project, Nginx will run on our Amazon Linux EC2 instance and serve our portfolio website to users through a web browser.
+In this project, Nginx acts as the web server running on the EC2 instance.
 
-### Why do we need Nginx?
+### Installation
 
-Simply storing HTML and CSS files on an EC2 instance does not automatically make them accessible through a browser.
-
-We need a web server to:
-- Receive HTTP requests from clients.
-- Process requests for website resources.
-- Serve HTML, CSS, JavaScript, and other static files.
-- Return responses to the browser.
-
-### How Nginx works in our project
-
-1. A user enters the EC2 public IP address in a browser.
-2. The browser sends an HTTP request on port 80.
-3. The AWS Security Group allows the HTTP request.
-4. The request reaches the EC2 Linux server.
-5. Nginx receives and processes the request.
-6. Nginx returns the requested website content to the browser.
-
-### Installing Nginx
-
-Amazon Linux 2023 uses DNF as its package manager.
-
-Installation command:
+Updated the server environment and installed Nginx using the DNF package manager.
 
 ```bash
 sudo dnf install nginx -y
 ```
 
-Explanation:
-- `sudo`: Executes the command with administrator privileges.
-- `dnf`: Package manager used in Amazon Linux 2023.
-- `install`: Installs a software package.
-- `nginx`: Name of the web server package.
-- `-y`: Automatically confirms installation prompts.
+### Service Management
 
-### Starting the Nginx service
+Started the Nginx service:
 
 ```bash
 sudo systemctl start nginx
 ```
 
-Starts the Nginx service immediately.
-
-### Enabling Nginx at system startup
+Enabled Nginx to start automatically after system reboot:
 
 ```bash
 sudo systemctl enable nginx
 ```
 
-Configures Nginx to start automatically whenever the Linux server boots.
-
-### Checking Nginx service status
+Verified the service status:
 
 ```bash
 sudo systemctl status nginx
 ```
 
-Expected status:
+**Expected Result:** `Active: active (running)`
 
-```text
-Active: active (running)
-```
+### Local Testing
 
-This confirms that the Nginx service is running.
-
-### Testing Nginx locally
+Verified the Nginx web server locally using:
 
 ```bash
 curl http://localhost
 ```
 
-This sends an HTTP request to the local machine and displays the response returned by Nginx.
+This command sends an HTTP request to the local server and displays the response returned by Nginx.
 
-`localhost` refers to the current machine itself.
+## 3. How Website Requests Work
 
-### AWS Security Group Configuration
+Understood the request flow between a browser, AWS networking, and the Nginx web server.
 
-To make the Nginx web server accessible publicly, HTTP traffic must be allowed.
+1. A user enters the EC2 public IP address in a web browser.
+2. The browser sends an HTTP request through port 80.
+3. The AWS Security Group allows the incoming HTTP traffic.
+4. The request reaches the EC2 Linux instance.
+5. Nginx receives and processes the HTTP request.
+6. Nginx serves the requested website content to the browser.
 
-Configured inbound rule:
-
-| Type | Protocol | Port | Source |
-|---|---|---|---|
-| HTTP | TCP | 80 | 0.0.0.0/0 |
-
-Port 80 is the default port for HTTP traffic.
-
-### Important Linux commands learned
+## 4. Important Linux Commands Learned
 
 | Command | Purpose |
 |---|---|
 | `sudo` | Execute commands with elevated privileges |
 | `dnf install` | Install software packages |
-| `systemctl start` | Start a service |
-| `systemctl enable` | Enable automatic startup |
+| `systemctl start` | Start a system service |
+| `systemctl enable` | Enable automatic service startup |
 | `systemctl status` | Check service status |
 | `curl` | Send HTTP requests and inspect responses |
 
-### Learning Reflection
+## 5. Learning Outcomes
 
-I learned that Nginx acts as the web server between the client and the website files stored on the EC2 instance.
+By completing Day 1, I gained practical experience in:
 
-The browser communicates with Nginx using HTTP requests. Nginx processes those requests and sends the appropriate website content back to the browser.
+- Understanding AWS EC2 and cloud-based virtual servers.
+- Launching an Amazon Linux 2023 instance.
+- Configuring SSH and HTTP access through Security Groups.
+- Understanding SSH key-based authentication.
+- Connecting Linux server administration with cloud infrastructure.
+- Installing and managing Nginx using DNF and systemctl.
+- Understanding how HTTP requests reach a web server.
+- Testing web server responses using curl.
 
-I also understood the difference between installing a service, starting it, and enabling it at system startup.
+## 6. Learning Reflection
 
-This helped me understand how a Linux server can host a website and make it accessible over the internet.
+Today, I learned how to provision a Linux virtual server using AWS EC2 and prepare it for website hosting.
 
-## Next Steps
+I understood that EC2 provides the computing infrastructure, while Security Groups control network access to the instance. I also learned how Nginx receives HTTP requests and serves website files to users.
 
-- Verify Nginx is running.
+Working with Linux commands helped me understand package installation, service management, and basic web server administration.
+
+This hands-on exercise gave me a foundation in AWS infrastructure, Linux administration, and web server configuration.
+
+## 7. Next Steps
+
+- Verify the EC2 instance status checks.
 - Access the default Nginx welcome page using the EC2 public IP.
-- Understand the Nginx document root.
-- Replace the default Nginx page with my own portfolio website.
+- Explore the Nginx document root (`/usr/share/nginx/html`).
+- Replace the default Nginx page with my portfolio website.
+- Verify that the website is accessible through a browser.
 
+---
+
+**Day 1 Status:** EC2 infrastructure setup and Nginx configuration – Initial implementation completed.
