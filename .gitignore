@@ -1,0 +1,14 @@
+# Secrets and private keys
+.env
+*.pem
+*.key
+credentials
+
+# Terraform files
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Local system files
+Thumbs.db
+.DS_Store
